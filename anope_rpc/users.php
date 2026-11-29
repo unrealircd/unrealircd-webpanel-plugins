@@ -51,16 +51,30 @@ try { $users = $rpc->users(); }
 catch (Throwable $e) { ar_error($e); ar_page_end(); require_once "../../inc/footer.php"; exit; }
 
 $servers = array_unique(array_filter(array_map('u_server', $users))); sort($servers);
+
+/** Filter flags of a user (shared by the row data-flags and the per-tab counters) */
+$userFlags = function ($u): array {
+	$op = u_oper($u) !== '' || str_contains(u_modes($u), 'o');
+	return array_values(array_filter([
+		u_account($u) !== '' ? 'ident' : 'anon',
+		u_tls($u) ? 'tls' : 'notls',
+		u_away($u) !== '' ? 'away' : '',
+		$op ? 'oper' : '',
+	]));
+};
+$counts = array_fill_keys(['ident', 'anon', 'tls', 'notls', 'away', 'oper'], 0);
+foreach ($users as $u) foreach ($userFlags($u) as $f) $counts[$f]++;
+$cnt = fn($f) => ' <span class="anope-count">(' . ar_n($counts[$f]) . ')</span>';
 ?>
 <div class="anope-filters mb-2">
 	<div class="btn-group btn-group-sm btn-group-toggle mr-2" data-toggle="buttons">
 		<label class="btn btn-outline-primary active"><input type="radio" name="f" value="" checked> <?= th('All (%d)', count($users)) ?></label>
-		<label class="btn btn-outline-primary"><input type="radio" name="f" value="ident"> <?= th('Identified') ?></label>
-		<label class="btn btn-outline-primary"><input type="radio" name="f" value="anon"> <?= th('Not identified') ?></label>
-		<label class="btn btn-outline-primary"><input type="radio" name="f" value="tls"> TLS</label>
-		<label class="btn btn-outline-primary"><input type="radio" name="f" value="notls"> <?= th('No TLS') ?></label>
-		<label class="btn btn-outline-primary"><input type="radio" name="f" value="away"> <?= th('Away') ?></label>
-		<label class="btn btn-outline-primary"><input type="radio" name="f" value="oper"> <?= th('Opers') ?></label>
+		<label class="btn btn-outline-primary"><input type="radio" name="f" value="ident"> <?= th('Identified') ?><?= $cnt('ident') ?></label>
+		<label class="btn btn-outline-primary"><input type="radio" name="f" value="anon"> <?= th('Not identified') ?><?= $cnt('anon') ?></label>
+		<label class="btn btn-outline-primary"><input type="radio" name="f" value="tls"> TLS<?= $cnt('tls') ?></label>
+		<label class="btn btn-outline-primary"><input type="radio" name="f" value="notls"> <?= th('No TLS') ?><?= $cnt('notls') ?></label>
+		<label class="btn btn-outline-primary"><input type="radio" name="f" value="away"> <?= th('Away') ?><?= $cnt('away') ?></label>
+		<label class="btn btn-outline-primary"><input type="radio" name="f" value="oper"> <?= th('Opers') ?><?= $cnt('oper') ?></label>
 	</div>
 	<select id="anope-server-filter" class="custom-select custom-select-sm w-auto">
 		<option value=""><?= th('All servers') ?></option>
@@ -72,7 +86,7 @@ $servers = array_unique(array_filter(array_map('u_server', $users))); sort($serv
 	<tbody>
 	<?php foreach ($users as $u):
 		$acc = u_account($u); $tls = u_tls($u); $away = u_away($u); $op = u_oper($u) !== '' || str_contains(u_modes($u), 'o');
-		$flags = ($acc !== '' ? 'ident ' : 'anon ') . ($tls ? 'tls ' : 'notls ') . ($away !== '' ? 'away ' : '') . ($op ? 'oper' : '');
+		$flags = implode(' ', $userFlags($u));
 	?>
 		<tr data-flags="<?= $flags ?>">
 			<td><a href="?u=<?= rawurlencode(u_nick($u)) ?>"><b><?= ar_h(u_nick($u)) ?></b></a></td>
