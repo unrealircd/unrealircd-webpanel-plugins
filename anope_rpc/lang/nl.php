@@ -171,4 +171,6 @@ return [
 	'No results' => 'Geen resultaten',
 	'Show all channels' => 'Alle kanalen tonen',
 	'Copied ✓' => 'Gekopieerd ✓',
+	// Oper privileges / commands (servers.php)
+	'other' => 'overige',
 ];

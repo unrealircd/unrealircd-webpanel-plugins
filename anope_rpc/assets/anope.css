@@ -41,3 +41,16 @@
 .anope-mini > div { padding: .4rem 0; border-bottom: 1px solid rgba(127,127,127,.15); }
 .anope-mini .v { font-size: 1.4rem; font-weight: 700; margin-right: .3rem; font-variant-numeric: tabular-nums; }
 .anope-filters { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+
+/* Oper privileges / commands popup */
+.anope-perm-head { font-weight: 600; padding: .3rem .5rem; border-radius: 4px; margin-bottom: .3rem; }
+.anope-perm-head.ok { background: rgba(40,167,69,.12); color: #28a745; }
+.anope-perm-head.ko { background: rgba(220,53,69,.12); color: #dc3545; }
+.anope-perm-svc { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; opacity: .6; margin: .5rem 0 .2rem; }
+.anope-perm-list { list-style: none; padding: 0; margin: 0; }
+.anope-perm-list li { display: flex; gap: .45rem; padding: .2rem 0; border-bottom: 1px solid rgba(127,127,127,.12); }
+.anope-perm-list li .ic { width: 1rem; flex: none; font-weight: 700; }
+.anope-perm-list li.ok .ic { color: #28a745; }
+.anope-perm-list li.ko .ic { color: #dc3545; }
+.anope-perm-list li.ko code { opacity: .7; }
+.anope-perm-rule { font-size: .7rem; padding: 0 .3rem; border-radius: 3px; background: rgba(127,127,127,.15); font-family: var(--bs-font-monospace, monospace); }

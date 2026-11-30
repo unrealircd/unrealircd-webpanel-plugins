@@ -171,4 +171,6 @@ return [
 	'No results' => 'Keine Ergebnisse',
 	'Show all channels' => 'Alle Kanäle anzeigen',
 	'Copied ✓' => 'Kopiert ✓',
+	// Oper privileges / commands (servers.php)
+	'other' => 'andere',
 ];

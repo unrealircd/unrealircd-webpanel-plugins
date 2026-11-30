@@ -1,6 +1,7 @@
 <?php
 require_once "../../inc/common.php";
 require_once __DIR__ . "/lib/client.php";
+require_once __DIR__ . "/lib/privileges.php";
 require_once "../../inc/header.php";
 
 ar_page_start(t("Servers & opers"), "server");
@@ -66,20 +67,41 @@ $roots = array_filter($servers, fn($s) => s_uplink($s) === '' || !isset($byName[
 	<?php
 	$onlineAcc = [];
 	foreach ($users as $u) if (($a = u_account($u)) !== '') $onlineAcc[strtolower($a)][] = u_nick($u);
-	foreach ($opers as $o):
+	$modals = '';
+	foreach ($opers as $i => $o):
 		$name = (string)ar_get($o, ['name', 'nick', 'account'], '?');
 		$type = ar_get($o, ['type.name', 'opertype.name', 'type', 'opertype'], '');
-		$privs = ar_get($o, ['privileges', 'privs', 'type.privileges', 'opertype.privileges'], []);
-		$cmds = ar_get($o, ['commands', 'type.commands', 'opertype.commands'], []);
-		$list = array_merge(is_array($privs) ? $privs : [$privs], is_array($cmds) ? $cmds : [$cmds]);
+		$type = is_array($type) ? json_encode($type) : (string)$type;
+		$privs = ar_oper_patterns(ar_get($o, ['privileges', 'privs', 'type.privileges', 'opertype.privileges'], []));
+		$cmds = ar_oper_patterns(ar_get($o, ['commands', 'type.commands', 'opertype.commands'], []));
 		$on = $onlineAcc[strtolower($name)] ?? [];
+		$pa = ar_oper_access(AR_OPER_PRIVILEGES, $privs);
+		$ca = ar_oper_access(AR_OPER_COMMANDS, $cmds);
+		$mid = 'anope-oper-' . $i;
+		$modals .= '<div class="modal fade anope-perm-modal" id="' . $mid . '" tabindex="-1" role="dialog" aria-hidden="true">'
+			. '<div class="modal-dialog modal-xl modal-dialog-scrollable" role="document"><div class="modal-content">'
+			. '<div class="modal-header"><h5 class="modal-title"><i class="fa-solid fa-user-shield"></i> ' . ar_h($name)
+			. ' <span class="badge badge-dark">' . ar_h($type) . '</span></h5>'
+			. '<button type="button" class="close" data-dismiss="modal" aria-label="' . th('Close') . '"><span aria-hidden="true">&times;</span></button></div>'
+			. '<div class="modal-body">'
+			. '<div class="small text-muted mb-2">' . th('Configured rules') . ' — ' . th('Privileges') . ' : <code>' . ar_h(implode(' ', $privs) ?: '—') . '</code> · '
+			. th('Commands') . ' : <code>' . ar_h(implode(' ', $cmds) ?: '—') . '</code></div>'
+			. ar_oper_access_html(t('Privileges'), $pa)
+			. '<hr>' . ar_oper_access_html(t('Commands'), $ca)
+			. '</div></div></div></div>';
 	?>
-		<tr><td><b><?= ar_h($name) ?></b></td><td><span class="badge badge-dark"><?= ar_h(is_array($type) ? json_encode($type) : $type) ?></span></td>
-		<td class="small"><?= ar_h(implode(', ', array_filter(array_map(fn($x) => is_scalar($x) ? (string)$x : '', $list)))) ?: '—' ?></td>
+		<tr><td><b><?= ar_h($name) ?></b></td><td><span class="badge badge-dark"><?= ar_h($type) ?></span></td>
+		<td class="small" data-search="<?= ar_h(implode(' ', array_merge($privs, $cmds))) ?>">
+			<button type="button" class="btn btn-sm btn-outline-primary py-0" data-toggle="modal" data-target="#<?= $mid ?>">
+				<i class="fa-solid fa-list-check"></i> <?= th('Details') ?></button>
+			<span class="ml-1"><?= th('%d/%d privileges', ...$pa['counts']) ?> · <?= th('%d/%d commands', ...$ca['counts']) ?></span>
+			<div class="text-muted text-truncate" style="max-width:420px" title="<?= ar_h(implode(' ', array_merge($privs, $cmds))) ?>"><?= ar_h(implode(', ', array_merge($privs, $cmds))) ?: '—' ?></div>
+		</td>
 		<td><?= $on ? '🟢 ' . ar_h(implode(', ', $on)) : '<span class="text-muted">' . th('offline') . '</span>' ?></td></tr>
 	<?php endforeach; ?>
 	</tbody>
 </table>
+<?= $modals ?>
 <?php
 ar_page_end();
 require_once "../../inc/footer.php";

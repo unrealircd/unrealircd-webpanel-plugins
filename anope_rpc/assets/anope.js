@@ -36,6 +36,9 @@
 			$("table.anope-dt").DataTable().draw();
 		});
 
+		// Oper popups: move them to <body> so the backdrop and z-index work inside the panel layout
+		$(".anope-perm-modal").appendTo("body");
+
 		// Explorer: click on a method
 		$(".anope-pick").on("click", function (e) { e.preventDefault(); $("#anope-method").val($(this).data("m")).focus(); });
 		$("#anope-copy").on("click", function () {

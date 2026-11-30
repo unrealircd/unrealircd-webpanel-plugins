@@ -5,6 +5,9 @@
  * so everything goes through ar_get(), which tries several keys.
  */
 
+/** Plugin version (keep in sync with anope_rpc.php); also used to bust the CSS/JS cache */
+const AR_VERSION = '1.5';
+
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/ctcp.php';
 
@@ -344,8 +347,8 @@ function c_topic($c)
 	$t = ar_get($c, ['topic'], '');
 	return is_array($t) ? (string)ar_get($t, ['value', 'text', 'topic'], '') : (string)$t;
 }
-function c_topic_setter($c) { return (string)ar_get($c, ['topic.setter', 'topicsetter', 'topic_setter'], ''); }
-function c_topic_time($c)   { return (int)ar_get($c, ['topic.time', 'topic.ts', 'topictime', 'topic_time'], 0); }
+function c_topic_setter($c) { return (string)ar_get($c, ['topic.setby', 'topic.setter', 'topicsetter', 'topic_setter'], ''); }
+function c_topic_time($c)   { return (int)ar_get($c, ['topic.setat', 'topic.time', 'topic.ts', 'topictime', 'topic_time'], 0); }
 function c_modes($c)   { $m = ar_get($c, ['modes'], ''); return is_array($m) ? implode(' ', array_map(fn($x) => is_array($x) ? json_encode($x) : $x, ar_is_list($m) ? $m : array_keys($m))) : (string)$m; }
 /** List of [prefix, nick] */
 function c_users($c)
@@ -493,7 +496,7 @@ function ar_can_admin(): bool
 function ar_page_start(string $title, string $icon)
 {
 	$base = get_config('base_url');
-	echo '<link rel="stylesheet" href="' . ar_h($base) . 'plugins/anope_rpc/assets/anope.css?v=2">';
+	echo '<link rel="stylesheet" href="' . ar_h($base) . 'plugins/anope_rpc/assets/anope.css?v=' . AR_VERSION . '">';
 	echo '<div class="anope-wrap" lang="' . ar_lang() . '"><div class="d-flex align-items-center justify-content-between flex-wrap mb-3">';
 	echo '<h4 class="mb-0"><i class="fa-solid fa-' . ar_h($icon) . '"></i> ' . ar_h($title) . '</h4>';
 	echo '<div class="anope-meta text-muted small">' . th('Anope JSON-RPC · updated %s', date('H:i:s')) . ar_lang_switcher() . '</div></div>';
@@ -505,7 +508,7 @@ function ar_page_end()
 	foreach (['Search:', '_MENU_ per page', '_START_–_END_ of _TOTAL_', '0 results', '(filtered from _MAX_)', 'No results',
 		'Show all channels', 'Show only channels without a topic', 'Copied ✓'] as $k) $js[$k] = t($k);
 	echo '</div><script>window.ANOPE_I18N=' . json_encode($js, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>';
-	echo '<script src="' . ar_h($base) . 'plugins/anope_rpc/assets/anope.js?v=2"></script>';
+	echo '<script src="' . ar_h($base) . 'plugins/anope_rpc/assets/anope.js?v=' . AR_VERSION . '"></script>';
 }
 function ar_error(Throwable $e)
 {
