@@ -6,10 +6,11 @@
  */
 
 /** Plugin version (keep in sync with anope_rpc.php); also used to bust the CSS/JS cache */
-const AR_VERSION = '1.5';
+const AR_VERSION = '1.6';
 
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/ctcp.php';
+require_once __DIR__ . '/history.php';
 
 if (!function_exists('ar_h')) {
 	function ar_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
@@ -33,7 +34,7 @@ class AnopeRPC
 	public static function settings(): array
 	{
 		$d = ['url' => 'http://127.0.0.1:8080/jsonrpc', 'token' => '', 'cache' => 30, 'detail' => 'full', 'source' => '', 'lang' => 'auto', 'version' => '',
-		      'probe_host' => '', 'probe_port' => 6697, 'probe_tls' => true, 'probe_target' => 'NickServ', 'probe_pass' => ''];
+		      'probe_host' => '', 'probe_port' => 6697, 'probe_tls' => true, 'probe_target' => 'NickServ', 'probe_pass' => '', 'history_db' => ''];
 		$local = __DIR__ . '/../config.php';
 		if (is_file($local)) {
 			$l = include $local;
@@ -54,6 +55,9 @@ class AnopeRPC
 	}
 
 	public function __construct(array $s) { $this->s = $s; }
+
+	/** Changes the cache lifetime for this instance (0 = always ask Anope) */
+	public function setCacheTtl(int $ttl): void { $this->s['cache'] = $ttl; }
 
 	public function detail(): string { return $this->s['detail'] ?: 'full'; }
 	public function source(): string { return $this->s['source'] ?? ''; }
@@ -278,7 +282,13 @@ class AnopeRPC
 		return $out;
 	}
 
-	public function users(): array    { return $this->listFull('anope.listUsers', 'anope.user'); }
+	public function users(): array
+	{
+		$u = $this->listFull('anope.listUsers', 'anope.user');
+		// Every fresh user list also feeds the identification history (throttled, never fatal)
+		try { AnopeHistory::record($u); } catch (Throwable $e) {}
+		return $u;
+	}
 	public function channels(): array { return $this->listFull('anope.listChannels', 'anope.channel'); }
 	public function servers(): array  { return $this->listFull('anope.listServers', 'anope.server'); }
 	public function opers(): array    { return $this->listFull('anope.listOpers', 'anope.oper'); }
@@ -548,17 +558,22 @@ function ar_ring(float $part, float $total, string $label, string $cls = 'ring-a
 		. '<div class="lbl">' . ar_h($label) . '</div></div>';
 }
 
-/** Vertical SVG histogram (e.g. connections per hour) */
-function ar_histo(array $buckets, array $labels)
+/**
+ * Vertical SVG histogram (e.g. connections per hour).
+ * $tips: optional tooltip text per bar; $step: show one label every $step bars (default: every 3rd up to 24 bars);
+ * $w: viewBox width, lower it for narrow cards so the labels aren't squashed.
+ */
+function ar_histo(array $buckets, array $labels, array $tips = [], int $step = 0, string $cls = '', int $w = 600)
 {
 	$n = count($buckets); $max = max($buckets ?: [1]) ?: 1;
-	$w = 600; $h = 140; $bw = $w / max($n, 1);
-	echo '<svg class="anope-histo" viewBox="0 0 ' . $w . ' ' . ($h + 20) . '" preserveAspectRatio="none">';
+	$h = 140; $bw = $w / max($n, 1);
+	if ($step <= 0) $step = $n <= 24 ? 3 : (int)ceil($n / 10);
+	echo '<svg class="anope-histo' . ($cls ? ' ' . ar_h($cls) : '') . '" viewBox="0 0 ' . $w . ' ' . ($h + 20) . '" preserveAspectRatio="none">';
 	foreach (array_values($buckets) as $i => $v) {
 		$bh = round($h * $v / $max, 1);
 		echo '<rect x="' . round($i * $bw + 2, 1) . '" y="' . ($h - $bh) . '" width="' . round($bw - 4, 1) . '" height="' . $bh . '" rx="2"><title>'
-			. ar_h($labels[$i] ?? '') . ' : ' . $v . '</title></rect>';
-		if ($n <= 24 && $i % 3 === 0)
+			. ar_h($tips[$i] ?? (($labels[$i] ?? '') . ' : ' . $v)) . '</title></rect>';
+		if ($i % $step === 0)
 			echo '<text x="' . round($i * $bw + $bw / 2, 1) . '" y="' . ($h + 15) . '">' . ar_h($labels[$i] ?? '') . '</text>';
 	}
 	echo '</svg>';

@@ -71,6 +71,24 @@ $old = array_filter($users, fn($u) => u_signon($u) > 0);
 usort($old, fn($a, $b) => u_signon($a) <=> u_signon($b));
 $old = array_slice($old, 0, 5);
 
+// Identification history (SQLite, filled by every user-list read and by cron.php)
+$hist = null;
+if (AnopeHistory::db()) {
+	$tipFmt = fn($s) => array_map(fn($l, $c, $a) => t('%s: %s identification(s), %s account(s)', $l, ar_n($c), ar_n($a)), $s['labels'], $s['count'], $s['accounts']);
+	$hist = [
+		'hour'  => AnopeHistory::series('hour', 24),
+		'day'   => AnopeHistory::series('day', 30),
+		'month' => AnopeHistory::series('month', 12),
+		'today' => AnopeHistory::totalSince(date('Y-m-d 00')),
+		'h24'   => AnopeHistory::totalSince(date('Y-m-d H', time() - 23 * 3600)),
+		'mon'   => AnopeHistory::totalSince(date('Y-m-01 00')),
+		'top'   => AnopeHistory::topAccounts(date('Y-m-d H', time() - 29 * 86400), 8),
+		'first' => (int)AnopeHistory::meta('first_poll'),
+		'last'  => (int)AnopeHistory::meta('last_poll'),
+		'cron'  => (int)AnopeHistory::meta('cron_last'),
+	];
+}
+
 $base = get_config('base_url') . 'plugins/anope_rpc/';
 ?>
 <div class="anope-version card mb-3"><div class="card-body py-2 d-flex align-items-center flex-wrap">
@@ -128,6 +146,53 @@ $base = get_config('base_url') . 'plugins/anope_rpc/';
 			<div class="card-body"><?php ar_histo($buckets, $labels); ?></div>
 		</div>
 	</div>
+</div>
+
+<div class="card mb-3 anope-idents">
+	<div class="card-header d-flex align-items-center flex-wrap">
+		<span class="mr-auto"><i class="fa-solid fa-right-to-bracket"></i> <?= th('Identifications to accounts') ?></span>
+		<?php if ($hist): ?>
+		<span class="badge badge-light mr-1" title="<?= th('%s distinct account(s)', ar_n($hist['today'][1])) ?>"><?= th('Today') ?> <b><?= ar_n($hist['today'][0]) ?></b></span>
+		<span class="badge badge-light mr-1" title="<?= th('%s distinct account(s)', ar_n($hist['h24'][1])) ?>"><?= th('24 h') ?> <b><?= ar_n($hist['h24'][0]) ?></b></span>
+		<span class="badge badge-light" title="<?= th('%s distinct account(s)', ar_n($hist['mon'][1])) ?>"><?= th('This month') ?> <b><?= ar_n($hist['mon'][0]) ?></b></span>
+		<?php endif; ?>
+	</div>
+	<?php if (!$hist): ?>
+	<div class="card-body text-muted"><?= th('History unavailable: %s', AnopeHistory::lastError()) ?></div>
+	<?php else: ?>
+	<div class="card-body">
+		<div class="row">
+			<div class="col-xl-4 mb-3">
+				<div class="anope-sub"><?= th('Per hour (last 24 h)') ?></div>
+				<?php ar_histo($hist['hour']['count'], $hist['hour']['labels'], $tipFmt($hist['hour']), 4, 'h-b', 400); ?>
+			</div>
+			<div class="col-xl-4 mb-3">
+				<div class="anope-sub"><?= th('Per day (last 30 days)') ?></div>
+				<?php ar_histo($hist['day']['count'], $hist['day']['labels'], $tipFmt($hist['day']), 5, 'h-b', 400); ?>
+			</div>
+			<div class="col-xl-4 mb-3">
+				<div class="anope-sub"><?= th('Per month (last 12 months)') ?></div>
+				<?php ar_histo($hist['month']['count'], $hist['month']['labels'], $tipFmt($hist['month']), 2, 'h-b', 400); ?>
+			</div>
+		</div>
+		<?php if ($hist['top']): ?>
+		<div class="anope-sub mt-1"><?= th('Most frequent accounts (30 days)') ?></div>
+		<div class="anope-chips">
+			<?php foreach ($hist['top'] as $acc => $c): ?>
+				<a class="badge anope-chip" href="<?= ar_h($base . 'accounts.php?a=' . rawurlencode($acc)) ?>"><?= ar_h($acc) ?> <span class="text-muted"><?= ar_n($c) ?></span></a>
+			<?php endforeach; ?>
+		</div>
+		<?php endif; ?>
+	</div>
+	<div class="card-footer small text-muted d-flex flex-wrap">
+		<span class="mr-auto"><?= th('Recorded since %s · last snapshot %s', ar_date($hist['first']), ar_date($hist['last'])) ?></span>
+		<?php if ($hist['cron'] < time() - 900): ?>
+			<span title="<?= ar_h('* * * * * php ' . realpath(__DIR__ . '/cron.php')) ?>"><i class="fa-solid fa-circle-info"></i> <?= th('Snapshots are only taken while panel pages are open. Run cron.php every minute for a complete history.') ?></span>
+		<?php else: ?>
+			<span><i class="fa-solid fa-clock"></i> <?= th('cron.php active') ?></span>
+		<?php endif; ?>
+	</div>
+	<?php endif; ?>
 </div>
 
 <div class="row">

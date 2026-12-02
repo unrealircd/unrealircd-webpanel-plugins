@@ -173,4 +173,21 @@ return [
 	'Copied ✓' => 'Gekopieerd ✓',
 	// Oper privileges / commands (servers.php)
 	'other' => 'overige',
+	// Identification history
+	'Identifications to accounts' => 'Identificaties bij accounts',
+	'Today' => 'Vandaag',
+	'24 h' => '24 u',
+	'This month' => 'Deze maand',
+	'%s distinct account(s)' => '%s verschillende account(s)',
+	'History unavailable: %s' => 'Geschiedenis niet beschikbaar: %s',
+	'Per hour (last 24 h)' => 'Per uur (laatste 24 u)',
+	'Per day (last 30 days)' => 'Per dag (laatste 30 dagen)',
+	'Per month (last 12 months)' => 'Per maand (laatste 12 maanden)',
+	'Most frequent accounts (30 days)' => 'Meest voorkomende accounts (30 dagen)',
+	'Recorded since %s · last snapshot %s' => 'Opgeslagen sinds %s · laatste momentopname %s',
+	'Snapshots are only taken while panel pages are open. Run cron.php every minute for a complete history.' => 'Momentopnames worden alleen gemaakt zolang een paneelpagina open is. Voer cron.php elke minuut uit voor een volledige geschiedenis.',
+	'cron.php active' => 'cron.php actief',
+	'%s: %s identification(s), %s account(s)' => '%s: %s identificatie(s), %s account(s)',
+	'The PHP pdo_sqlite extension is required' => 'De PHP-extensie pdo_sqlite is vereist',
+	'Unable to open the history database %s: %s' => 'Kan de geschiedenisdatabase %s niet openen: %s',
 ];

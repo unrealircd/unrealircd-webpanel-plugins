@@ -173,4 +173,21 @@ return [
 	'Copied ✓' => 'Copiado ✓',
 	// Oper privileges / commands (servers.php)
 	'other' => 'otros',
+	// Identification history
+	'Identifications to accounts' => 'Identificaciones en cuentas',
+	'Today' => 'Hoy',
+	'24 h' => '24 h',
+	'This month' => 'Este mes',
+	'%s distinct account(s)' => '%s cuenta(s) distinta(s)',
+	'History unavailable: %s' => 'Historial no disponible: %s',
+	'Per hour (last 24 h)' => 'Por hora (últimas 24 h)',
+	'Per day (last 30 days)' => 'Por día (últimos 30 días)',
+	'Per month (last 12 months)' => 'Por mes (últimos 12 meses)',
+	'Most frequent accounts (30 days)' => 'Cuentas más frecuentes (30 días)',
+	'Recorded since %s · last snapshot %s' => 'Registrado desde %s · última captura %s',
+	'Snapshots are only taken while panel pages are open. Run cron.php every minute for a complete history.' => 'Las capturas solo se toman mientras hay una página del panel abierta. Ejecute cron.php cada minuto para un historial completo.',
+	'cron.php active' => 'cron.php activo',
+	'%s: %s identification(s), %s account(s)' => '%s: %s identificación(es), %s cuenta(s)',
+	'The PHP pdo_sqlite extension is required' => 'Se requiere la extensión PHP pdo_sqlite',
+	'Unable to open the history database %s: %s' => 'No se puede abrir la base de datos del historial %s: %s',
 ];

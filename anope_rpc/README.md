@@ -4,7 +4,7 @@ Adds an **Anope** menu to the webpanel, available in **English** (default), **Fr
 
 | Page | Contents |
 |---|---|
-| Dashboard | Counters; TLS / identified / away shares; connections per hour; top channels; load per server; TLDs; clones; longest-connected users; auto-refresh |
+| Dashboard | Counters; TLS / identified / away shares; connections per hour; **identifications per hour, day and month (SQLite history)**; top channels; load per server; TLDs; clones; longest-connected users; auto-refresh |
 | Users | Filterable table (identified, TLS, away, opers, server) and a detail page (mask, IP, account, channels, raw JSON) |
 | Channels | Sortable list with a "no topic" filter. Each channel has a detail page: topic, modes, members grouped by status, members in common with another channel |
 | Accounts | Registrations per month, inactive accounts, account page with the sessions currently online |
@@ -15,7 +15,7 @@ It also adds an **Anope** card to the panel home page.
 
 ## Requirements
 
-* A recent UnrealIRCd WebPanel, with PHP 8 and the `curl` extension.
+* A recent UnrealIRCd WebPanel, with PHP 8 and the `curl` extension. The `pdo_sqlite` extension is needed for the identification history (`apt install php-sqlite3`).
 * Anope 2.1.14 or later, with the `httpd`, `jsonrpc` and `rpc_data` modules. Add `rpc_message` for announcements and `rpc_user` for the credentials test.
   Copy the matching blocks from your `modules.example.conf` (2.1.x), and bind `httpd` to `127.0.0.1` or put it behind TLS.
 
@@ -33,6 +33,23 @@ chown -R www-data: anope_rpc
    The token is encrypted with the panel key.
    Alternatively, copy `config.sample.php` to `config.php` in the plugin folder.
 3. Open **Anope → Tools**. The diagnostics should show "Connected" and the list of methods.
+4. Optional but recommended: add a cron job for the identification history (see below).
+
+## Identification history
+
+The dashboard shows how many identifications to an account (NickServ `IDENTIFY`, SASL…) happened **per hour** (last 24 h), **per day** (last 30 days) and **per month** (last 12 months), plus the most frequent accounts. Hover a bar for the number of distinct accounts.
+
+Anope's RPC only exposes the current state of each user, so the plugin takes snapshots of the user list and compares them: a connection that gets an account it didn't have before (new connection already identified, `IDENTIFY` later, or a switch to another account) counts as one identification. The very first snapshot only records the current state.
+
+Snapshots are taken, at most every 30 s, whenever the user list is read: dashboard, users page, panel home page. For a complete history, also run `cron.php` every minute:
+
+```cron
+* * * * * www-data php /var/www/html/unrealircd-webpanel/plugins/anope_rpc/cron.php -q
+```
+
+Limits: someone who connects, identifies and leaves between two snapshots is missed, and so is a logout followed by a login to the same account. When a new connection is already identified, its connection time is used as the identification time; otherwise the snapshot time is used.
+
+The SQLite database is stored in `plugins/anope_rpc/data/history.sqlite` (protected by a `.htaccess`; with nginx, deny that folder yourself). The `history_db` key in `config.php` sets another path. The web server user must be able to write to that folder (`chown -R www-data: anope_rpc` does it). History is kept indefinitely (one small row per identification).
 
 ## Languages
 

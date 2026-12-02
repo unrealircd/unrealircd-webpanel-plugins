@@ -18,4 +18,6 @@ return [
 	'probe_target' => 'NickServ',
 	'probe_pass'   => '',          // IRC server password, if any
 	'version'=> '',                              // Anope version, only if it cannot be detected (e.g. 2.1.28)
+	// Identification history (SQLite). Empty = plugins/anope_rpc/data/history.sqlite
+	'history_db' => '',
 ];
