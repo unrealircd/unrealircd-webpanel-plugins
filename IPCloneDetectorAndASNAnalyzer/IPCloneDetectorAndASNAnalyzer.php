@@ -2,7 +2,7 @@
 /**
   @title IP Clones and ASN Analysis
   @author Madrix
-  @description Displays some statistics about ASNs, IPs, and clones.
+  @description Adds two new links to the "Tools" tab: "Clones & ASN" and "Security Groups".
   @contact armyndev@outlook.com
   @version 1.18
   @tested 0.9
