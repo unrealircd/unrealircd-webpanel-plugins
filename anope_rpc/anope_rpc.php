@@ -1,7 +1,7 @@
 <?php
 /**
 @title Anope RPC
-@author Claude & Madrix
+@author Madrix & C
 @description Full Anope 2.1 interface over JSON-RPC: dashboard, users, channels, accounts, servers, opers and tools. Available in English, French, Spanish, Dutch, German and Polish.
 @contact armyndev@outlook.com
 @version 1.6
@@ -18,7 +18,7 @@ require_once __DIR__ . "/lib/client.php";
 class anope_rpc
 {
 	public $name = "anope_rpc";
-	public $author = "Claude & Madrix";
+	public $author = "Madrix & C";
 	public $version = "1.6";
 	public $description = "Anope 2.1 interface over JSON-RPC (rpc_data, rpc_message, rpc_user) — EN/FR/ES/NL/DE/PL";
 	public $email = "armyndev@outlook.com";
