@@ -4,7 +4,7 @@
   @author Madrix
   @description Displays some statistics about ASNs, IPs, and clones.
   @contact armyndev@outlook.com
-  @version 1.18
+  @version 1.17
   @tested 0.9
   @minver 0.9
   @maxver *
@@ -21,7 +21,7 @@ class IPCloneDetectorAndASNAnalyzer
  	*/
 	public $name = "IPCloneDetectorAndASNAnalyzer"; // Name of your plugin
 	public $author = "Madrix"; // Name or handle of your lovely self
-	public $version = "1.18"; // Version of this plugin
+	public $version = "1.17"; // Version of this plugin
 	public $description = "Displays some statistics about ASNs, IPs, and clones."; // Description of your beautiful plugin
 	public $email = "armyndev@outlook.com"; // An email people can contact you with in case of problems
 
@@ -50,10 +50,9 @@ class IPCloneDetectorAndASNAnalyzer
    	*/
 	public static function add_navbar(&$pages)
 	{
+		$page_name = "IP Clones and ASN Analysis";
 		$page_link = "plugins/IPCloneDetectorAndASNAnalyzer/index.php";
-		/* Added as sub-links of the existing "Tools" menu */
-		$pages["Tools"]["Clones & ASN"] = ["script" => $page_link, "no_irc_server_required" => true];
-		$pages["Tools"]["Security groups"] = ["script" => "plugins/IPCloneDetectorAndASNAnalyzer/security_groups.php", "no_irc_server_required" => true];
+		$pages[$page_name] = ["script" => $page_link, "no_irc_server_required" => true];
 	}
 }
 
